@@ -18,7 +18,7 @@ This project aims to be a great starting point for your Astro projects that need
 - 🚫 **Zero CSS** — There is only one CSS import, which you can remove to use your preferred CSS tool.
 - 📝 **Full support for Draft Mode** — Your editors can always view the latest draft version of the content.
 - ✏️ **Click-to-edit overlays** — Integrated [@datocms/content-link](https://www.npmjs.com/package/@datocms/content-link) for intuitive content editing. Click on any content element on your website to instantly open the DatoCMS editor for that specific field.
-- 🧩 **Plugin ready** — Full integration with the [Web Previews](https://www.datocms.com/marketplace/plugins/i/datocms-plugin-web-previews) plugin, including Visual Editing mode for seamless in-context editing, and [SEO/Readability Analysis](https://www.datocms.com/marketplace/plugins/i/datocms-plugin-seo-readability-analysis).
+- 🧩 **Plugin ready** — Full integration with the [Web Previews](https://www.datocms.com/plugins/i/datocms-plugin-web-previews) plugin, including Visual Editing mode for seamless in-context editing, and [SEO/Readability Analysis](https://www.datocms.com/plugins/i/datocms-plugin-seo-readability-analysis).
 - 🔄 **DatoCMS's Real-time Updates API** — Your editors can see updated content instantly as soon as you save a new version on DatoCMS.
 - 🌐 **SEO Metadata** — Full integration between Astro and the SEO settings coming from DatoCMS.
 - 📦 Official CDA Client — Uses @datocms/cda-client for performant, type-safe GraphQL queries to the Content Delivery API.
@@ -101,7 +101,7 @@ Click on any content element to instantly open the DatoCMS editor for that speci
 
 ### 2. Web Previews plugin Visual Editing mode
 
-When using the [Web Previews plugin](https://www.datocms.com/marketplace/plugins/i/datocms-plugin-web-previews) in Visual Editing mode, clicking on content opens the field editor in a side panel right next to your preview. The integration also enables:
+When using the [Web Previews plugin](https://www.datocms.com/plugins/i/datocms-plugin-web-previews) in Visual Editing mode, clicking on content opens the field editor in a side panel right next to your preview. The integration also enables:
 
 - **In-plugin navigation**: Users can navigate to different URLs within the Visual mode interface (like a browser navigation bar), and the preview automatically updates to show the corresponding page
 - **Synchronized state**: The preview and DatoCMS interface stay in perfect sync
@@ -163,7 +163,7 @@ Open a record in DatoCMS and switch to the Web Previews / Visual Editing view. T
 
 ## How the preview links are built
 
-The [Web Previews plugin](https://www.datocms.com/marketplace/plugins/i/datocms-plugin-web-previews) calls [`/api/preview-links`](src/pages/api/preview-links/index.ts) whenever you open a record, and shows the links it returns in the record sidebar. Which links you get depends on the record's status:
+The [Web Previews plugin](https://www.datocms.com/plugins/i/datocms-plugin-web-previews) calls [`/api/preview-links`](src/pages/api/preview-links/index.ts) whenever you open a record, and shows the links it returns in the record sidebar. Which links you get depends on the record's status:
 
 | Record status | What it means                             | Links returned                              |
 | ------------- | ----------------------------------------- | ------------------------------------------- |
