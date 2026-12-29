@@ -1,27 +1,21 @@
 import { executeQuery as libExecuteQuery } from '@datocms/cda-client';
-import {
-  DATOCMS_DRAFT_CONTENT_CDA_TOKEN,
-  DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
-  DATOCMS_BASE_EDITING_URL,
-} from 'astro:env/server';
+import { DATOCMS_BASE_EDITING_URL, DATOCMS_READONLY_API_TOKEN } from 'astro:env/server';
 import type { TadaDocumentNode } from 'gql.tada';
 
 /**
- * Executes a GraphQL query using the DatoCMS Content Delivery API, using a
- * different API token depending on whether we want to fetch draft content or
- * published.
+ * Returns the options of a request to DatoCMS: drafts if `includeDrafts` is
+ * true, published content otherwise.
+ *
+ * Both `executeQuery()` and the `/api/realtime-subscriptions` route use it, so a
+ * page and its real-time updates always read the same content.
+ *
+ * The result contains the API token: use it only on the server.
  */
-export async function executeQuery<Result, Variables>(
-  query: TadaDocumentNode<Result, Variables>,
-  options?: ExecuteQueryOptions<Variables>,
-) {
-  const result = await libExecuteQuery(query, {
-    variables: options?.variables,
+export function buildRequestOptions(includeDrafts: boolean) {
+  return {
+    token: DATOCMS_READONLY_API_TOKEN,
+    includeDrafts,
     excludeInvalid: true,
-    includeDrafts: options?.includeDrafts,
-    token: options?.includeDrafts
-      ? DATOCMS_DRAFT_CONTENT_CDA_TOKEN
-      : DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
     /*
      * Enable content-link for draft content only. This embeds stega-encoded
      * metadata in text fields, which the @datocms/content-link package uses
@@ -34,8 +28,26 @@ export async function executeQuery<Result, Variables>(
      *
      * Only enabled for draft content to avoid the overhead in production.
      */
-    contentLink: options?.includeDrafts ? 'v1' : undefined,
-    baseEditingUrl: options?.includeDrafts ? DATOCMS_BASE_EDITING_URL : undefined,
+    contentLink: includeDrafts ? ('v1' as const) : undefined,
+    baseEditingUrl: includeDrafts ? DATOCMS_BASE_EDITING_URL : undefined,
+  };
+}
+
+/**
+ * Executes a GraphQL query using the DatoCMS Content Delivery API.
+ *
+ * The API token reads both published and draft content. Only the
+ * `includeDrafts` option selects which of the two the query returns.
+ *
+ * Call this function only on the server: the token must not reach the browser.
+ */
+export async function executeQuery<Result, Variables>(
+  query: TadaDocumentNode<Result, Variables>,
+  options?: ExecuteQueryOptions<Variables>,
+) {
+  const result = await libExecuteQuery(query, {
+    variables: options?.variables,
+    ...buildRequestOptions(options?.includeDrafts ?? false),
   });
 
   return result;

@@ -13,15 +13,7 @@ export default defineConfig({
   },
   env: {
     schema: {
-      DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN: envField.string({
-        context: 'server',
-        access: 'secret',
-      }),
-      DATOCMS_DRAFT_CONTENT_CDA_TOKEN: envField.string({
-        context: 'server',
-        access: 'secret',
-      }),
-      DATOCMS_CMA_TOKEN: envField.string({
+      DATOCMS_READONLY_API_TOKEN: envField.string({
         context: 'server',
         access: 'secret',
       }),

@@ -1,6 +1,6 @@
 import { buildClient } from '@datocms/cma-client';
 import type { APIRoute } from 'astro';
-import { DATOCMS_CMA_TOKEN, SECRET_API_TOKEN } from 'astro:env/server';
+import { DATOCMS_READONLY_API_TOKEN, SECRET_API_TOKEN } from 'astro:env/server';
 import { parse } from 'node-html-parser';
 import type { AnyModel } from '~/lib/datocms/cma-types';
 import { recordToSlug, recordToWebsiteRoute } from '~/lib/datocms/recordInfo';
@@ -53,7 +53,7 @@ export const GET: APIRoute = async ({ url, request }) => {
     }
 
     const client = buildClient({
-      apiToken: DATOCMS_CMA_TOKEN,
+      apiToken: DATOCMS_READONLY_API_TOKEN,
       environment: sandboxEnvironmentId,
     });
 
