@@ -1,6 +1,6 @@
 import { buildClient } from '@datocms/cma-client';
 import type { APIRoute } from 'astro';
-import { DATOCMS_CMA_TOKEN, SECRET_API_TOKEN } from 'astro:env/server';
+import { DATOCMS_READONLY_API_TOKEN, SECRET_API_TOKEN } from 'astro:env/server';
 import type { AnyModel } from '~/lib/datocms/cma-types';
 import { recordToWebsiteRoute } from '~/lib/datocms/recordInfo';
 import { handleUnexpectedError, invalidRequestResponse, json, withCORS } from '../utils';
@@ -58,7 +58,7 @@ export const POST: APIRoute = async ({ request }) => {
     if (recordUrl && item.meta.status === 'updated') {
       try {
         const client = buildClient({
-          apiToken: DATOCMS_CMA_TOKEN,
+          apiToken: DATOCMS_READONLY_API_TOKEN,
           environment: environmentId,
         });
 
@@ -69,7 +69,7 @@ export const POST: APIRoute = async ({ request }) => {
         publishedUrl = await recordToWebsiteRoute(publishedItem, locale);
       } catch (error) {
         /**
-         * If the published version can't be fetched (e.g. missing CMA token),
+         * If the published version can't be fetched (e.g. invalid API token),
          * fall back to the current URL instead of losing every preview link.
          */
         console.error(error);

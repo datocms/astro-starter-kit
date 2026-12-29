@@ -45,16 +45,14 @@ Once the setup of the project and repo is done, clone the repo locally.
 Copy the sample .env file:
 
 ```bash
-cp .env.local.example .env
+cp .env.example .env
 ```
 
 In your DatoCMS' project, go to the **Settings** menu at the top and click **API tokens**.
 
-Copy the values of the following tokens into the specified environment variable:
+Set the following environment variables:
 
-- `DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`: CDA Only (Published)
-- `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`: CDA Only (Draft)
-- `DATOCMS_CMA_TOKEN`: CMA Only (Read)
+- `DATOCMS_READONLY_API_TOKEN`: The value of the **Content read-only** API token. See [The DatoCMS API token](#the-datocms-api-token).
 - `DATOCMS_BASE_EDITING_URL`: Your DatoCMS project URL (e.g., `https://your-project.admin.datocms.com`). This enables click-to-edit overlays that link content directly to the DatoCMS editor.
 
 Then set both `SECRET_API_TOKEN` and `SIGNED_COOKIE_JWT_SECRET` by generating two different secure strings (you can use `openssl rand -hex 32` or any other cryptographically-secure random string generator):
@@ -85,6 +83,14 @@ This generates TypeScript types from your DatoCMS schema in `src/lib/datocms/cma
 
 See: [Type-safe development with TypeScript](https://www.datocms.com/docs/content-management-api/resources/item#type-safe-development-with-typescript)
 
+## The DatoCMS API token
+
+The project uses a single DatoCMS API token, `DATOCMS_READONLY_API_TOKEN`. It reads published content, drafts, and the Content Management API, and it cannot change anything.
+
+- **The token stays on the server.** It never reaches a browser, not even in Draft Mode.
+- **The server chooses between published content and drafts.** The pages and the route below set `includeDrafts` from the Draft Mode cookie.
+- **Real-time updates go through a route of the site.** The browser asks [`/api/realtime-subscriptions`](src/pages/api/realtime-subscriptions.ts) for a channel, and the route asks DatoCMS with the token.
+
 ## Click-to-edit overlays
 
 This starter kit includes [@datocms/content-link](https://www.npmjs.com/package/@datocms/content-link), which provides intuitive click-to-edit overlays for your content.
@@ -112,9 +118,9 @@ This bidirectional communication is established automatically when your preview 
 
 The implementation consists of three parts:
 
-1. **Data fetching** (`src/lib/datocms/executeQuery.ts:37`): When fetching draft content, the `contentLink: 'v1'` option embeds stega-encoded metadata into text fields
-2. **ContentLink component** (`src/components/ContentLink/Component.astro`): Creates interactive overlays and handles the Web Previews plugin integration
-3. **Layout integration** (`src/layouts/Layout.astro:55`): The ContentLink component is rendered only in draft mode
+1. **Data fetching** (`src/lib/datocms/executeQuery.ts`): When fetching draft content, the `contentLink: 'v1'` option embeds stega-encoded metadata into text fields
+2. **ContentLink component** (from `@datocms/astro/ContentLink`): Creates interactive overlays and handles the Web Previews plugin integration
+3. **Layout integration** (`src/layouts/Layout.astro`): The ContentLink component is rendered only in draft mode
 
 For more details, see the [package documentation](https://www.npmjs.com/package/@datocms/content-link).
 
@@ -185,9 +191,9 @@ const { data: publishedItem } = await client.items.rawFind<AnyModel>(item.id, {
 
 Some details worth knowing:
 
-- The request uses the `DATOCMS_CMA_TOKEN` token (CMA Only (Read)) and the environment the plugin is running in (`environmentId`), so it works in sandbox environments too.
+- The request uses `DATOCMS_READONLY_API_TOKEN` and the environment the plugin is running in (`environmentId`), so it works in sandbox environments too.
 - `draft` and `published` records don't trigger it: either there's no published version, or it matches the current one.
-- If the request fails (for example, because `DATOCMS_CMA_TOKEN` isn't set), the error is logged and the **Published version** link falls back to the current URL. You still get both links, but the published one may 404 if the slug changed.
+- If the request fails (for example, because `DATOCMS_READONLY_API_TOKEN` isn't valid), the error is logged and the **Published version** link falls back to the current URL. You still get both links, but the published one may 404 if the slug changed.
 - Both links go through `recordToWebsiteRoute()` in [`src/lib/datocms/recordInfo.ts`](src/lib/datocms/recordInfo.ts). When you add a model there, its preview links handle the `updated` case without further changes.
 
 ## VS Code

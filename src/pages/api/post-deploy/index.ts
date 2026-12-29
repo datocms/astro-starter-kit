@@ -1,6 +1,6 @@
 import { type Client, buildClient } from '@datocms/cma-client';
 import type { APIRoute } from 'astro';
-import { DATOCMS_CMA_TOKEN, SECRET_API_TOKEN } from 'astro:env/server';
+import { DATOCMS_READONLY_API_TOKEN, SECRET_API_TOKEN } from 'astro:env/server';
 import {
   handleUnexpectedError,
   invalidRequestResponse,
@@ -102,7 +102,7 @@ export const POST: APIRoute = async ({ request }) => {
   const baseUrl = body.frontendUrl as string;
 
   try {
-    if (!(await ensureSameProject(client, DATOCMS_CMA_TOKEN))) {
+    if (!(await ensureSameProject(client, DATOCMS_READONLY_API_TOKEN))) {
       return invalidRequestResponse('Invalid token', 401);
     }
 
